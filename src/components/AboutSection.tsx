@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { exhibitions, gearList, siteConfig } from "@/data/portfolio";
 import { Reveal } from "./Reveal";
+import { Parallax, ParallaxImage } from "./Parallax";
 
 export function AboutSection() {
   const [activeTab, setActiveTab] = useState<"exhibitions" | "kit">("exhibitions");
@@ -16,38 +17,44 @@ export function AboutSection() {
       <div className="grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-16">
         {/* Left Column: Portrait + Stats */}
         <Reveal className="lg:col-span-5">
-          <div className="relative overflow-hidden bg-[var(--bg-elevated)]">
-            <div className="relative aspect-[3/4] w-full overflow-hidden">
-              <Image
-                src={siteConfig.aboutImage.src}
-                alt={siteConfig.aboutImage.alt}
-                fill
-                sizes="(max-width: 1024px) 100vw, 40vw"
-                className="object-cover object-top"
-              />
-            </div>
-            <div className="flex items-center justify-between border-t border-[var(--border)] px-4 py-3 font-tech text-[10px] tracking-[0.15em] uppercase text-[var(--muted)]">
-              <span>{siteConfig.name}</span>
-              <span>{siteConfig.location}</span>
-            </div>
-          </div>
-
-          <div className="mt-6 grid grid-cols-2 gap-px border border-[var(--border)] bg-[var(--border)]">
-            {siteConfig.stats.map((stat) => (
-              <div key={stat.label} className="bg-[var(--bg)] p-5">
-                <p className="font-display text-3xl font-light text-[var(--ink)]">
-                  {stat.value}
-                </p>
-                <p className="mt-1 font-tech text-[10px] tracking-[0.16em] uppercase text-[var(--muted)]">
-                  {stat.label}
-                </p>
+          <Parallax speed={-12} mobileFactor={0.35}>
+            <div className="relative overflow-hidden bg-[var(--bg-elevated)]">
+              <div className="relative aspect-[3/4] w-full overflow-hidden">
+                <ParallaxImage strength={5} scale={1.12}>
+                  <Image
+                    src={siteConfig.aboutImage.src}
+                    alt={siteConfig.aboutImage.alt}
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 40vw"
+                    className="object-cover object-top"
+                  />
+                </ParallaxImage>
               </div>
-            ))}
-          </div>
+              <div className="flex items-center justify-between border-t border-[var(--border)] px-4 py-3 font-tech text-[10px] tracking-[0.15em] uppercase text-[var(--muted)]">
+                <span>{siteConfig.name}</span>
+                <span>{siteConfig.location}</span>
+              </div>
+            </div>
+          </Parallax>
+
+          <Parallax speed={10} mobileFactor={0.3}>
+            <div className="mt-6 grid grid-cols-2 gap-px border border-[var(--border)] bg-[var(--border)]">
+              {siteConfig.stats.map((stat) => (
+                <div key={stat.label} className="bg-[var(--bg)] p-5">
+                  <p className="font-display text-3xl font-light text-[var(--ink)]">
+                    {stat.value}
+                  </p>
+                  <p className="mt-1 font-tech text-[10px] tracking-[0.16em] uppercase text-[var(--muted)]">
+                    {stat.label}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </Parallax>
         </Reveal>
 
         {/* Right Column: Artist Statement, Clients, Exhibitions & Kit */}
-        <div className="flex flex-col justify-between lg:col-span-7">
+        <Parallax speed={14} mobileFactor={0.3} className="flex flex-col justify-between lg:col-span-7">
           <Reveal delay={80}>
             <p className="font-tech text-[11px] tracking-[0.22em] uppercase text-[var(--accent)]">
               About the Photographer
@@ -172,7 +179,7 @@ export function AboutSection() {
               </dl>
             )}
           </Reveal>
-        </div>
+        </Parallax>
       </div>
     </section>
   );

@@ -8,6 +8,7 @@ import {
   type PhotoSeries,
 } from "@/data/portfolio";
 import { Reveal } from "./Reveal";
+import { Parallax, ParallaxImage } from "./Parallax";
 
 interface SeriesSectionProps {
   series: PhotoSeries[];
@@ -22,20 +23,22 @@ export function SeriesSection({ series, onOpenSeries }: SeriesSectionProps) {
     >
       <div className="mx-auto max-w-[1440px] px-6 md:px-10 lg:px-14">
         <Reveal>
-          <div className="flex flex-col justify-between gap-6 border-b border-[var(--border)] pb-10 lg:flex-row lg:items-end">
-            <div>
-              <p className="font-tech text-[11px] tracking-[0.22em] uppercase text-[var(--accent)]">
-                Featured Visual Essays
+          <Parallax speed={14} mobileFactor={0.4}>
+            <div className="flex flex-col justify-between gap-6 border-b border-[var(--border)] pb-10 lg:flex-row lg:items-end">
+              <div>
+                <p className="font-tech text-[11px] tracking-[0.22em] uppercase text-[var(--accent)]">
+                  Featured Visual Essays
+                </p>
+                <h2 className="mt-3 font-display text-[clamp(2.4rem,4.6vw,4rem)] font-light leading-[1.04] tracking-[-0.02em] text-[var(--ink)]">
+                  Long-form <em className="italic">series</em>
+                </h2>
+              </div>
+              <p className="max-w-md text-sm leading-relaxed text-[var(--ink-secondary)]">
+                Curated chapters built across repeated returns to the same coastline,
+                concrete halls, and quiet twilight streets.
               </p>
-              <h2 className="mt-3 font-display text-[clamp(2.4rem,4.6vw,4rem)] font-light leading-[1.04] tracking-[-0.02em] text-[var(--ink)]">
-                Long-form <em className="italic">series</em>
-              </h2>
             </div>
-            <p className="max-w-md text-sm leading-relaxed text-[var(--ink-secondary)]">
-              Curated chapters built across repeated returns to the same coastline,
-              concrete halls, and quiet twilight streets.
-            </p>
-          </div>
+          </Parallax>
         </Reveal>
 
         <div className="mt-16 flex flex-col gap-24 md:mt-20 md:gap-32">
@@ -64,50 +67,60 @@ export function SeriesSection({ series, onOpenSeries }: SeriesSectionProps) {
                       className="group relative block w-full overflow-hidden bg-[var(--bg)] text-left"
                     >
                       <div className="relative aspect-[16/10] w-full overflow-hidden">
-                        <Image
-                          src={cover.src}
-                          alt={cover.alt}
-                          fill
-                          sizes="(max-width: 1024px) 100vw, 58vw"
-                          className="object-cover transition-transform duration-[1000ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
-                        />
+                        <ParallaxImage strength={5} scale={1.13}>
+                          <Image
+                            src={cover.src}
+                            alt={cover.alt}
+                            fill
+                            sizes="(max-width: 1024px) 100vw, 58vw"
+                            className="object-cover transition-transform duration-[1000ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+                          />
+                        </ParallaxImage>
                         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-60 transition-opacity duration-500 group-hover:opacity-30" />
                       </div>
                     </button>
 
                     {/* Floating Secondary Plate */}
                     {secondary && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onOpenSeries(
-                            [
-                              secondary,
-                              ...chapterPhotos.filter((p) => p.id !== secondary.id),
-                            ],
-                            chapter.title
-                          )
-                        }
-                        aria-label={`Open ${secondary.title} from ${chapter.title}`}
-                        className={`group absolute -bottom-8 hidden w-40 overflow-hidden border border-[var(--border-strong)] bg-[var(--bg)] shadow-2xl transition-transform duration-500 hover:-translate-y-1.5 sm:block md:w-48 ${
+                      <Parallax
+                        speed={-26}
+                        mobileFactor={0.35}
+                        className={`pointer-events-none absolute -bottom-8 hidden sm:block ${
                           reversed ? "-left-4 lg:-left-8" : "-right-4 lg:-right-8"
                         }`}
                       >
-                        <div className="relative aspect-[3/4] w-full overflow-hidden">
-                          <Image
-                            src={secondary.src}
-                            alt={secondary.alt}
-                            fill
-                            sizes="200px"
-                            className="object-cover transition-transform duration-700 group-hover:scale-105"
-                          />
-                        </div>
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onOpenSeries(
+                              [
+                                secondary,
+                                ...chapterPhotos.filter((p) => p.id !== secondary.id),
+                              ],
+                              chapter.title
+                            )
+                          }
+                          aria-label={`Open ${secondary.title} from ${chapter.title}`}
+                          className="group pointer-events-auto block w-40 overflow-hidden border border-[var(--border-strong)] bg-[var(--bg)] shadow-2xl transition-transform duration-500 hover:-translate-y-1.5 md:w-48"
+                        >
+                          <div className="relative aspect-[3/4] w-full overflow-hidden">
+                            <ParallaxImage strength={3.5} scale={1.1}>
+                              <Image
+                                src={secondary.src}
+                                alt={secondary.alt}
+                                fill
+                                sizes="200px"
+                                className="object-cover transition-transform duration-700 group-hover:scale-105"
+                              />
+                            </ParallaxImage>
+                          </div>
+                        </button>
+                      </Parallax>
                     )}
                   </div>
 
                   {/* Narrative Copy */}
-                  <div className="lg:col-span-5">
+                  <Parallax speed={16} mobileFactor={0.3} className="lg:col-span-5">
                     <div className="flex items-center gap-3 font-tech text-[10px] tracking-[0.2em] uppercase text-[var(--muted)]">
                       <span className="text-[var(--accent)]">
                         Essay {chapter.roman}
@@ -142,7 +155,7 @@ export function SeriesSection({ series, onOpenSeries }: SeriesSectionProps) {
                         {String(chapterPhotos.length).padStart(2, "0")} Plates
                       </span>
                     </div>
-                  </div>
+                  </Parallax>
                 </article>
               </Reveal>
             );

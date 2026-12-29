@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { ArrowUpRight, Check, Copy, Loader2, Mail, Send } from "lucide-react";
 import { siteConfig } from "@/data/portfolio";
 import { Reveal } from "./Reveal";
+import { Parallax } from "./Parallax";
 
 interface FormState {
   name: string;
@@ -78,7 +79,8 @@ export function ContactSection() {
       <div className="mx-auto max-w-[1440px] px-6 md:px-10 lg:px-14">
         <div className="grid grid-cols-1 gap-16 lg:grid-cols-12">
           {/* Left Info Column */}
-          <Reveal className="flex flex-col justify-between lg:col-span-5">
+          <Parallax speed={12} settleBottom mobileFactor={0.3} className="lg:col-span-5">
+            <Reveal className="flex h-full flex-col justify-between">
             <div>
               <div className="inline-flex items-center gap-2.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
@@ -157,10 +159,12 @@ export function ContactSection() {
                 </a>
               ))}
             </div>
-          </Reveal>
+            </Reveal>
+          </Parallax>
 
           {/* Right Form Column */}
-          <Reveal delay={100} className="lg:col-span-7">
+          <Parallax speed={-12} settleBottom mobileFactor={0.3} className="lg:col-span-7">
+            <Reveal delay={100}>
             <form
               onSubmit={handleSubmit}
               className="border border-[var(--border)] bg-[var(--bg)] p-6 sm:p-10"
@@ -309,7 +313,8 @@ export function ContactSection() {
                 </p>
               )}
             </form>
-          </Reveal>
+            </Reveal>
+          </Parallax>
         </div>
       </div>
     </section>

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ArrowUp } from "lucide-react";
 import { siteConfig } from "@/data/portfolio";
+import { Parallax } from "./Parallax";
 
 export function Footer() {
   const [time, setTime] = useState("");
@@ -27,8 +28,9 @@ export function Footer() {
   }, []);
 
   return (
-    <footer className="border-t border-[var(--border)] bg-[var(--bg)] py-10">
-      <div className="mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-6 px-6 sm:flex-row sm:items-center md:px-10 lg:px-14">
+    <footer className="overflow-hidden border-t border-[var(--border)] bg-[var(--bg)] py-10">
+      <Parallax speed={-10} settleBottom mobileFactor={0.4}>
+        <div className="mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-6 px-6 sm:flex-row sm:items-center md:px-10 lg:px-14">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <span className="font-display text-lg tracking-[0.16em] uppercase text-[var(--ink)]">
             {siteConfig.wordmark}
@@ -53,6 +55,7 @@ export function Footer() {
           </a>
         </div>
       </div>
+      </Parallax>
     </footer>
   );
 }

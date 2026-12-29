@@ -248,4 +248,7 @@ body {
     transform: none !important;
     transition: none !important;
   }
+  [data-parallax] {
+    transform: none !important;
+  }
 }

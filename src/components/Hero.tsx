@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { ArrowDownRight } from "lucide-react";
 import { type Category, type PhotoItem, siteConfig } from "@/data/portfolio";
@@ -20,16 +20,103 @@ export function Hero({
   onSelectCategory,
   onInspectHero,
 }: HeroProps) {
-  const [scrollY, setScrollY] = useState(0);
+  const sectionRef = useRef<HTMLElement>(null);
+  const bgRef = useRef<HTMLDivElement>(null);
+  const badgeRef = useRef<HTMLButtonElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY < window.innerHeight * 1.2) {
-        setScrollY(window.scrollY);
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let rafId: number | null = null;
+    let currentY = 0;
+    let initialized = false;
+
+    const reset = () => {
+      if (bgRef.current) bgRef.current.style.transform = "";
+      if (badgeRef.current) {
+        badgeRef.current.style.transform = "";
+        badgeRef.current.style.opacity = "";
+      }
+      if (contentRef.current) {
+        contentRef.current.style.transform = "";
+        contentRef.current.style.opacity = "";
+      }
+      initialized = false;
+    };
+
+    const apply = (y: number, heroH: number) => {
+      const mobile = window.innerWidth < 768 ? 0.55 : 1;
+      const progress = Math.max(0, Math.min(1, y / Math.max(heroH, 1)));
+
+      if (bgRef.current) {
+        const bgOffset = Math.min(y * 0.24 * mobile, 200);
+        const bgScale = 1 + progress * 0.05 * mobile;
+        bgRef.current.style.transform = `translate3d(0, ${bgOffset.toFixed(2)}px, 0) scale(${bgScale.toFixed(4)})`;
+      }
+
+      if (badgeRef.current) {
+        const badgeOffset = Math.min(y * 0.14 * mobile, 110);
+        badgeRef.current.style.transform = `translate3d(0, ${badgeOffset.toFixed(2)}px, 0)`;
+        badgeRef.current.style.opacity = `${Math.max(0, 1 - progress * 1.35).toFixed(3)}`;
+      }
+
+      if (contentRef.current) {
+        const contentOffset = Math.min(y * 0.09 * mobile, 80);
+        contentRef.current.style.transform = `translate3d(0, ${contentOffset.toFixed(2)}px, 0)`;
+        contentRef.current.style.opacity = `${Math.max(0.2, 1 - progress * 0.72).toFixed(3)}`;
       }
     };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+
+    const tick = () => {
+      rafId = null;
+      if (media.matches) {
+        reset();
+        return;
+      }
+
+      const heroH = sectionRef.current?.offsetHeight || window.innerHeight;
+      const targetY = Math.min(Math.max(window.scrollY, 0), heroH * 1.25);
+
+      if (!initialized) {
+        currentY = targetY;
+        initialized = true;
+        apply(currentY, heroH);
+        return;
+      }
+
+      const diff = targetY - currentY;
+      if (Math.abs(diff) < 0.2) {
+        currentY = targetY;
+      } else {
+        currentY += diff * 0.2;
+        rafId = window.requestAnimationFrame(tick);
+      }
+
+      apply(currentY, heroH);
+    };
+
+    const schedule = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const onMotionChange = () => {
+      if (media.matches) reset();
+      else schedule();
+    };
+
+    schedule();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+    media.addEventListener("change", onMotionChange);
+
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      media.removeEventListener("change", onMotionChange);
+      reset();
+    };
   }, []);
 
   const jumpToCategory = (cat: Category) => {
@@ -40,15 +127,15 @@ export function Hero({
 
   return (
     <section
+      ref={sectionRef}
       id="top"
       className="relative flex min-h-[100svh] w-full flex-col justify-end overflow-hidden bg-[#09090b] text-white"
     >
       {/* Parallax Background Image */}
       <div
+        ref={bgRef}
+        data-parallax=""
         className="absolute inset-0 will-change-transform"
-        style={{
-          transform: `translate3d(0, ${Math.min(scrollY * 0.22, 160)}px, 0)`,
-        }}
       >
         <div className="animate-ken-burns relative h-full w-full">
           <Image
@@ -75,9 +162,11 @@ export function Hero({
 
       {/* Subtle Side Meta Tag */}
       <button
+        ref={badgeRef}
+        data-parallax=""
         type="button"
         onClick={onInspectHero}
-        className="group absolute right-6 top-28 z-20 hidden items-center gap-3 rounded-full border border-white/15 bg-black/25 px-4 py-2 text-left backdrop-blur-md transition-all duration-300 hover:border-white/40 hover:bg-black/45 md:right-10 md:flex lg:right-14"
+        className="group absolute right-6 top-28 z-20 hidden items-center gap-3 rounded-full border border-white/15 bg-black/25 px-4 py-2 text-left backdrop-blur-md transition-colors duration-300 will-change-transform hover:border-white/40 hover:bg-black/45 md:right-10 md:flex lg:right-14"
       >
         <span className="h-1.5 w-1.5 rounded-full bg-[#d4b895]" />
         <span className="font-tech text-[10px] tracking-[0.16em] uppercase text-white/80">
@@ -86,7 +175,11 @@ export function Hero({
       </button>
 
       {/* Main Content */}
-      <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col gap-10 px-6 pb-12 pt-36 md:px-10 md:pb-16 lg:px-14">
+      <div
+        ref={contentRef}
+        data-parallax=""
+        className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col gap-10 px-6 pb-12 pt-36 will-change-transform md:px-10 md:pb-16 lg:px-14"
+      >
         <div className="max-w-4xl">
           <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2">
             <span className="font-tech text-[11px] tracking-[0.22em] uppercase text-[#d4b895]">

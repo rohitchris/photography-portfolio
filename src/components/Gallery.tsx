@@ -5,6 +5,9 @@ import Image from "next/image";
 import { ArrowUpRight, LayoutGrid, List, Columns3 } from "lucide-react";
 import { categories, type Category, type PhotoItem } from "@/data/portfolio";
 import { Reveal } from "./Reveal";
+import { Parallax, ParallaxImage } from "./Parallax";
+
+const CARD_DRIFTS = [8, 18, 12] as const;
 
 type ViewMode = "masonry" | "grid" | "list";
 
@@ -37,21 +40,23 @@ export function Gallery({
       className="relative mx-auto max-w-[1440px] scroll-mt-20 px-6 py-24 md:px-10 md:py-32 lg:px-14"
     >
       <Reveal>
-        <div className="flex flex-col justify-between gap-8 border-b border-[var(--border)] pb-10 lg:flex-row lg:items-end">
-          <div>
-            <p className="font-tech text-[11px] tracking-[0.22em] uppercase text-[var(--accent)]">
-              Selected Archive · 2024 — 2026
-            </p>
-            <h2 className="mt-3 font-display text-[clamp(2.4rem,4.6vw,4rem)] font-light leading-[1.04] tracking-[-0.02em] text-[var(--ink)]">
-              Quiet frames &amp; <em className="italic">field studies</em>
-            </h2>
-          </div>
+        <Parallax speed={14} mobileFactor={0.4}>
+          <div className="flex flex-col justify-between gap-8 border-b border-[var(--border)] pb-10 lg:flex-row lg:items-end">
+            <div>
+              <p className="font-tech text-[11px] tracking-[0.22em] uppercase text-[var(--accent)]">
+                Selected Archive · 2024 — 2026
+              </p>
+              <h2 className="mt-3 font-display text-[clamp(2.4rem,4.6vw,4rem)] font-light leading-[1.04] tracking-[-0.02em] text-[var(--ink)]">
+                Quiet frames &amp; <em className="italic">field studies</em>
+              </h2>
+            </div>
 
-          <p className="max-w-md text-sm leading-relaxed text-[var(--ink-secondary)]">
-            Filter by discipline or inspect any photograph full-screen to view
-            camera settings, optical notes, and the story behind the exposure.
-          </p>
-        </div>
+            <p className="max-w-md text-sm leading-relaxed text-[var(--ink-secondary)]">
+              Filter by discipline or inspect any photograph full-screen to view
+              camera settings, optical notes, and the story behind the exposure.
+            </p>
+          </div>
+        </Parallax>
       </Reveal>
 
       {/* Filter & View Toolbar */}
@@ -137,11 +142,13 @@ export function Gallery({
               className="masonry-item animate-gallery-item"
               style={{ animationDelay: `${Math.min(idx * 45, 360)}ms` }}
             >
-              <GalleryCard
-                photo={photo}
-                onOpen={() => onOpenPhoto(photo, filtered)}
-                naturalAspect
-              />
+              <Parallax speed={CARD_DRIFTS[idx % CARD_DRIFTS.length]} mobileFactor={0.3}>
+                <GalleryCard
+                  photo={photo}
+                  onOpen={() => onOpenPhoto(photo, filtered)}
+                  naturalAspect
+                />
+              </Parallax>
             </div>
           ))}
         </div>
@@ -159,11 +166,13 @@ export function Gallery({
               className="animate-gallery-item"
               style={{ animationDelay: `${Math.min(idx * 45, 360)}ms` }}
             >
-              <GalleryCard
-                photo={photo}
-                onOpen={() => onOpenPhoto(photo, filtered)}
-                naturalAspect={false}
-              />
+              <Parallax speed={CARD_DRIFTS[idx % CARD_DRIFTS.length]} mobileFactor={0.3}>
+                <GalleryCard
+                  photo={photo}
+                  onOpen={() => onOpenPhoto(photo, filtered)}
+                  naturalAspect={false}
+                />
+              </Parallax>
             </div>
           ))}
         </div>
@@ -185,13 +194,15 @@ export function Gallery({
                   {photo.index}
                 </span>
                 <div className="relative h-14 w-20 shrink-0 overflow-hidden bg-[var(--bg-elevated)]">
-                  <Image
-                    src={photo.src}
-                    alt={photo.alt}
-                    fill
-                    sizes="96px"
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
+                  <ParallaxImage strength={3.5} scale={1.1}>
+                    <Image
+                      src={photo.src}
+                      alt={photo.alt}
+                      fill
+                      sizes="96px"
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </ParallaxImage>
                 </div>
                 <div>
                   <h3 className="font-display text-2xl font-light text-[var(--ink)] transition-colors group-hover:text-[var(--accent)]">
@@ -249,13 +260,15 @@ function GalleryCard({
       <div
         className={`relative w-full overflow-hidden bg-[var(--bg-elevated)] ${aspectClass}`}
       >
-        <Image
-          src={photo.src}
-          alt={photo.alt}
-          fill
-          sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 33vw"
-          className="object-cover transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.045]"
-        />
+        <ParallaxImage strength={4.5} scale={1.12}>
+          <Image
+            src={photo.src}
+            alt={photo.alt}
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 33vw"
+            className="object-cover transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.045]"
+          />
+        </ParallaxImage>
 
         {/* Subtle Darkroom Hover Overlay */}
         <div className="pointer-events-none absolute inset-0 flex flex-col justify-between bg-gradient-to-t from-black/75 via-black/10 to-black/25 p-5 opacity-0 transition-opacity duration-500 group-hover:opacity-100">
