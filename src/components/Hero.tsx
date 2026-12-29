@@ -1,23 +1,28 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Image from "next/image";
-import { ArrowDownRight } from "lucide-react";
-import { type Category, type PhotoItem, siteConfig } from "@/data/portfolio";
+import { ArrowDownRight, ArrowUpRight } from "lucide-react";
+import {
+  type AlbumMeta,
+  getPhotoAlt,
+  getPhotoSrc,
+  type PhotoItem,
+  siteConfig,
+} from "@/data/portfolio";
 
 interface HeroProps {
-  heroPhoto: PhotoItem;
-  totalPhotos: number;
-  onSelectCategory: (category: Category) => void;
+  meta: AlbumMeta;
+  heroPhoto: PhotoItem | null;
+  years: string[];
+  onSelectYear: (year: string) => void;
   onInspectHero: () => void;
 }
 
-const QUICK_CATS: Category[] = ["Landscape", "Architecture", "Portrait", "Street"];
-
 export function Hero({
+  meta,
   heroPhoto,
-  totalPhotos,
-  onSelectCategory,
+  years,
+  onSelectYear,
   onInspectHero,
 }: HeroProps) {
   const sectionRef = useRef<HTMLElement>(null);
@@ -119,11 +124,15 @@ export function Hero({
     };
   }, []);
 
-  const jumpToCategory = (cat: Category) => {
-    onSelectCategory(cat);
+  const jumpToYear = (year: string) => {
+    onSelectYear(year);
     const el = document.getElementById("work");
     el?.scrollIntoView({ behavior: "smooth" });
   };
+
+  const quickYears = years.slice(0, 4);
+  const heroBgSrc =
+    meta.coverUrl || (heroPhoto ? getPhotoSrc(heroPhoto, 1920) : "");
 
   return (
     <section
@@ -138,15 +147,16 @@ export function Hero({
         className="absolute inset-0 will-change-transform"
       >
         <div className="animate-ken-burns relative h-full w-full">
-          <Image
-            src={heroPhoto.src}
-            alt={heroPhoto.alt}
-            fill
-            priority
-            sizes="100vw"
-            quality={90}
-            className="object-cover object-center"
-          />
+          {heroBgSrc && (
+            <img
+              src={heroBgSrc}
+              alt={heroPhoto ? getPhotoAlt(heroPhoto) : `${siteConfig.name}: ${siteConfig.tagline}`}
+              referrerPolicy="no-referrer"
+              fetchPriority="high"
+              decoding="async"
+              className="h-full w-full object-cover object-center"
+            />
+          )}
         </div>
       </div>
 
@@ -156,23 +166,25 @@ export function Hero({
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "linear-gradient(180deg, rgba(9,9,11,0.52) 0%, rgba(9,9,11,0.12) 42%, rgba(9,9,11,0.48) 72%, rgba(9,9,11,0.92) 100%)",
+            "linear-gradient(180deg, rgba(9,9,11,0.58) 0%, rgba(9,9,11,0.18) 42%, rgba(9,9,11,0.55) 72%, rgba(9,9,11,0.94) 100%)",
         }}
       />
 
       {/* Subtle Side Meta Tag */}
-      <button
-        ref={badgeRef}
-        data-parallax=""
-        type="button"
-        onClick={onInspectHero}
-        className="group absolute right-6 top-28 z-20 hidden items-center gap-3 rounded-full border border-white/15 bg-black/25 px-4 py-2 text-left backdrop-blur-md transition-colors duration-300 will-change-transform hover:border-white/40 hover:bg-black/45 md:right-10 md:flex lg:right-14"
-      >
-        <span className="h-1.5 w-1.5 rounded-full bg-[#d4b895]" />
-        <span className="font-tech text-[10px] tracking-[0.16em] uppercase text-white/80">
-          {heroPhoto.title} — {heroPhoto.location}
-        </span>
-      </button>
+      {heroPhoto && (
+        <button
+          ref={badgeRef}
+          data-parallax=""
+          type="button"
+          onClick={onInspectHero}
+          className="group absolute right-6 top-28 z-20 hidden items-center gap-3 rounded-full border border-white/15 bg-black/30 px-4 py-2 text-left backdrop-blur-md transition-colors duration-300 will-change-transform hover:border-white/40 hover:bg-black/50 md:right-10 md:flex lg:right-14"
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-[#d4b895]" />
+          <span className="font-tech text-[10px] tracking-[0.16em] uppercase text-white/85">
+            Cover Plate · {heroPhoto.exif.capturedDate}
+          </span>
+        </button>
+      )}
 
       {/* Main Content */}
       <div
@@ -186,54 +198,74 @@ export function Hero({
               {siteConfig.heroEyebrow}
             </span>
             <span className="h-px w-8 bg-white/25" />
-            <span className="font-tech text-[11px] tracking-[0.14em] uppercase text-white/60">
-              {siteConfig.location}
+            <span className="font-tech text-[11px] tracking-[0.14em] uppercase text-white/65">
+              {meta.dateRangeLabel}
             </span>
           </div>
 
           <h1 className="font-display text-[clamp(3rem,7.2vw,6.4rem)] font-light leading-[0.98] tracking-[-0.02em] text-white">
-            Chasing quiet <em className="italic font-normal text-[#f2e8da]">light</em>{" "}
-            across glass, stone, and horizon.
+            FooDelicious: True testament to the{" "}
+            <em className="italic font-normal text-[#f2e8da]">
+              tried &amp; tasted!
+            </em>
           </h1>
 
-          <p className="mt-6 max-w-xl text-base font-light leading-relaxed text-white/75 md:text-[17px]">
+          <p className="mt-6 max-w-xl text-base font-light leading-relaxed text-white/80 md:text-[17px]">
             {siteConfig.heroDescription}
           </p>
         </div>
 
         {/* Bottom Bar */}
         <div className="flex flex-col justify-between gap-6 border-t border-white/15 pt-6 sm:flex-row sm:items-end">
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
             <a
               href="#work"
               className="group inline-flex items-center gap-2 rounded-full bg-[#f4f1ec] px-5 py-2.5 font-tech text-[11px] font-medium tracking-[0.16em] uppercase text-[#09090b] transition-all duration-300 hover:bg-[#d4b895]"
             >
-              View Archive
+              Explore Archive
               <ArrowDownRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
             </a>
 
-            <div className="hidden items-center gap-4 lg:flex">
-              {QUICK_CATS.map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => jumpToCategory(cat)}
-                  className="font-tech text-[10px] tracking-[0.18em] uppercase text-white/60 transition-colors hover:text-white"
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
+            <a
+              href={meta.shareUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/25 px-4 py-2.5 font-tech text-[10.5px] tracking-[0.16em] uppercase text-white/85 backdrop-blur-md transition-colors hover:border-white/55 hover:text-white"
+            >
+              Source Album
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </a>
+
+            {quickYears.length > 0 && (
+              <div className="hidden items-center gap-4 lg:flex">
+                {quickYears.map((yr) => (
+                  <button
+                    key={yr}
+                    type="button"
+                    onClick={() => jumpToYear(yr)}
+                    className="font-tech text-[10px] tracking-[0.18em] uppercase text-white/60 transition-colors hover:text-white"
+                  >
+                    {yr}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="flex items-center gap-6">
-            <div className="font-tech text-[10px] tracking-[0.18em] uppercase text-white/55">
-              Plate 01 / {String(totalPhotos).padStart(2, "0")}
-              <span className="mx-2.5 text-white/25">·</span>
-              {heroPhoto.exif.focalLength} · {heroPhoto.exif.aperture} ·{" "}
-              {heroPhoto.exif.shutter}
+            <div className="font-tech text-[10px] tracking-[0.18em] uppercase text-white/60">
+              {meta.totalCount > 0 ? `${meta.totalCount} Plates Synced Live` : "Live Google Photos Sync"}
+              {heroPhoto?.exif.camera && (
+                <>
+                  <span className="mx-2.5 text-white/25">·</span>
+                  {heroPhoto.exif.camera}
+                </>
+              )}
             </div>
-            <div aria-hidden="true" className="hidden h-10 w-px overflow-hidden bg-white/15 sm:block">
+            <div
+              aria-hidden="true"
+              className="hidden h-10 w-px overflow-hidden bg-white/15 sm:block"
+            >
               <div className="animate-scroll-line h-full w-full bg-[#d4b895]" />
             </div>
           </div>

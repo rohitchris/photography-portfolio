@@ -1,13 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import {
-  type Category,
-  type PhotoItem,
-  photoSeries,
-  photos,
-  siteConfig,
-} from "@/data/portfolio";
+import { useMemo, useState } from "react";
+import { type AlbumData, type PhotoItem } from "@/data/portfolio";
 import { Header } from "./Header";
 import { Hero } from "./Hero";
 import { Gallery } from "./Gallery";
@@ -17,14 +11,24 @@ import { ContactSection } from "./ContactSection";
 import { Footer } from "./Footer";
 import { Lightbox } from "./Lightbox";
 
-export function PortfolioApp() {
-  const [activeCategory, setActiveCategory] = useState<Category>("All");
+interface PortfolioAppProps {
+  album: AlbumData;
+}
+
+export function PortfolioApp({ album }: PortfolioAppProps) {
+  const { meta, photos, series, years } = album;
+  const [activeYear, setActiveYear] = useState<string>("All");
   const [lightboxPhotos, setLightboxPhotos] = useState<PhotoItem[]>([]);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [lightboxContext, setLightboxContext] = useState<string | undefined>();
 
-  const heroPhoto =
-    photos.find((p) => p.id === siteConfig.heroImageId) ?? photos[0];
+  const heroPhoto = useMemo(() => {
+    if (meta.coverPhotoId) {
+      const found = photos.find((p) => p.id === meta.coverPhotoId);
+      if (found) return found;
+    }
+    return photos.find((p) => !p.isVideo && p.aspect === "wide") ?? photos[0] ?? null;
+  }, [meta.coverPhotoId, photos]);
 
   const openPhoto = (
     photo: PhotoItem,
@@ -34,7 +38,9 @@ export function PortfolioApp() {
     const idx = collection.findIndex((p) => p.id === photo.id);
     setLightboxPhotos(collection);
     setLightboxIndex(idx >= 0 ? idx : 0);
-    setLightboxContext(label ?? (activeCategory === "All" ? "Archive" : activeCategory));
+    setLightboxContext(
+      label ?? (activeYear === "All" ? "Full Archive" : `Year ${activeYear}`)
+    );
   };
 
   const openSeries = (seriesPhotos: PhotoItem[], title: string) => {
@@ -46,33 +52,45 @@ export function PortfolioApp() {
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
-      <Header />
+      <Header albumUrl={meta.shareUrl} />
 
       <main>
         <Hero
+          meta={meta}
           heroPhoto={heroPhoto}
-          totalPhotos={photos.length}
-          onSelectCategory={setActiveCategory}
-          onInspectHero={() => openPhoto(heroPhoto, photos, "Cover Plate")}
+          years={years}
+          onSelectYear={setActiveYear}
+          onInspectHero={() => {
+            if (heroPhoto) {
+              openPhoto(heroPhoto, photos, "Album Cover");
+            }
+          }}
         />
 
         <Gallery
+          meta={meta}
           photos={photos}
-          activeCategory={activeCategory}
-          onCategoryChange={setActiveCategory}
+          years={years}
+          activeYear={activeYear}
+          onYearChange={setActiveYear}
           onOpenPhoto={(photo, collection) => openPhoto(photo, collection)}
         />
 
-        <SeriesSection series={photoSeries} onOpenSeries={openSeries} />
+        <SeriesSection
+          series={series}
+          photos={photos}
+          onOpenSeries={openSeries}
+        />
 
-        <AboutSection />
+        <AboutSection meta={meta} photos={photos} />
 
-        <ContactSection />
+        <ContactSection albumUrl={meta.shareUrl} />
       </main>
 
-      <Footer />
+      <Footer albumUrl={meta.shareUrl} />
 
       <Lightbox
+        meta={meta}
         photos={lightboxPhotos}
         activeIndex={lightboxIndex}
         contextLabel={lightboxContext}

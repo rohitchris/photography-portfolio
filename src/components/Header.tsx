@@ -1,18 +1,22 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 import { siteConfig } from "@/data/portfolio";
 import { ThemeToggle } from "./ThemeToggle";
 
 const NAV_ITEMS = [
-  { label: "Work", href: "#work" },
-  { label: "Series", href: "#series" },
+  { label: "Archive", href: "#work" },
+  { label: "Chapters", href: "#series" },
   { label: "About", href: "#about" },
   { label: "Contact", href: "#contact" },
 ];
 
-export function Header() {
+interface HeaderProps {
+  albumUrl: string;
+}
+
+export function Header({ albumUrl }: HeaderProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -79,14 +83,17 @@ export function Header() {
           <div className="flex items-center gap-3">
             <ThemeToggle lightOverHero={overHero} />
             <a
-              href="#contact"
-              className={`hidden rounded-full px-4 py-1.5 font-tech text-[10px] font-medium tracking-[0.18em] uppercase transition-all duration-300 md:inline-flex ${
+              href={albumUrl}
+              target="_blank"
+              rel="noreferrer"
+              className={`hidden items-center gap-1.5 rounded-full px-4 py-1.5 font-tech text-[10px] font-medium tracking-[0.18em] uppercase transition-all duration-300 md:inline-flex ${
                 overHero
                   ? "border border-white/30 bg-white/10 text-white backdrop-blur-md hover:border-white hover:bg-white hover:text-[#09090b]"
                   : "border border-[var(--border-strong)] bg-[var(--ink)] text-[var(--bg)] hover:opacity-85"
               }`}
             >
-              Inquire
+              Google Photos
+              <ArrowUpRight className="h-3 w-3" />
             </a>
 
             <button
@@ -131,7 +138,15 @@ export function Header() {
             <p className="font-tech text-[10px] tracking-[0.18em] uppercase text-[var(--accent)]">
               {siteConfig.availability}
             </p>
-            <p className="text-sm text-[var(--ink-secondary)]">{siteConfig.email}</p>
+            <a
+              href={albumUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 text-sm text-[var(--ink-secondary)] hover:text-[var(--accent)]"
+            >
+              Open Full Google Photos Album
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </a>
             <p className="font-tech text-[11px] text-[var(--muted)]">
               {siteConfig.location}
             </p>

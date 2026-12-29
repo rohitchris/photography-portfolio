@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { siteConfig } from "@/data/portfolio";
+import { getAlbumData } from "@/lib/googlePhotos";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -33,50 +34,57 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteConfig.siteUrl),
-  title: {
-    default: `${siteConfig.name} — Photography & Visual Essays`,
-    template: `%s | ${siteConfig.name}`,
-  },
-  description: siteConfig.heroDescription,
-  keywords: [
-    "photography portfolio",
-    "editorial photography",
-    "architectural photography",
-    "landscape photography",
-    "portrait photography",
-    "monochrome",
-    "fine art prints",
-    siteConfig.name,
-  ],
-  authors: [{ name: siteConfig.name }],
-  openGraph: {
-    title: `${siteConfig.name} — Photography & Visual Essays`,
+export async function generateMetadata(): Promise<Metadata> {
+  const album = await getAlbumData();
+  const title = `${siteConfig.name} — ${siteConfig.tagline}`;
+  const ogImages = album.meta.coverUrl
+    ? [
+        {
+          url: album.meta.coverUrl,
+          width: 1920,
+          height: 1080,
+          alt: `${siteConfig.name}: ${siteConfig.tagline}`,
+        },
+      ]
+    : undefined;
+
+  return {
+    metadataBase: new URL(siteConfig.siteUrl),
+    title: {
+      default: title,
+      template: `%s | ${siteConfig.name}`,
+    },
     description: siteConfig.heroDescription,
-    type: "website",
-    locale: "en_US",
-    siteName: siteConfig.name,
-    images: [
-      {
-        url: "/images/hero-iceland.jpg",
-        width: 1920,
-        height: 1080,
-        alt: `${siteConfig.name} photography showcase`,
-      },
+    keywords: [
+      "FooDelicious",
+      "food photography",
+      "culinary archive",
+      "tasting journal",
+      "Google Photos gallery",
+      "tried and tasted",
+      siteConfig.curator,
     ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${siteConfig.name} — Photography & Visual Essays`,
-    description: siteConfig.heroDescription,
-    images: ["/images/hero-iceland.jpg"],
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-};
+    authors: [{ name: siteConfig.curator }],
+    openGraph: {
+      title,
+      description: siteConfig.heroDescription,
+      type: "website",
+      locale: "en_US",
+      siteName: siteConfig.name,
+      images: ogImages,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: siteConfig.heroDescription,
+      images: album.meta.coverUrl ? [album.meta.coverUrl] : undefined,
+    },
+    robots: {
+      index: true,
+      follow: true,
+    },
+  };
+}
 
 const themeInitScript = `
 (function() {

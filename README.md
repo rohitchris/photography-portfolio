@@ -1,22 +1,26 @@
-# Photography Portfolio
+# FooDelicious — Live Google Photos Archive
 
-An editorial, gallery-grade photography portfolio built with **Next.js 15 (App Router)**, **TypeScript**, and **Tailwind CSS v4**, configured for zero-config deployment on **Vercel**.
+An editorial photography archive for **FooDelicious: True testament to the tried & tasted!**, built with **Next.js 15 (App Router)**, **TypeScript**, and **Tailwind CSS v4**. Every photo streams live from a shared Google Photos album — **zero local image downloads required**.
 
 ## Highlights
 
-- **Darkroom & Daylight viewing modes** with persisted preference (`localStorage`).
-- **Full-bleed parallax hero** with subtle Ken Burns motion and direct plate inspection.
-- **Filterable Selected Works archive** (`All`, `Landscape`, `Architecture`, `Portrait`, `Street`, `Monochrome`) with **Masonry**, **Grid**, and **Index List** views.
-- **Full-screen darkroom lightbox** with keyboard navigation (`←` / `→`, `Esc`), click-to-zoom cursor panning (`Z`), thumbnail strip, and toggleable EXIF metadata drawer (`I`).
-- **Featured Visual Essays** rendered as asymmetric magazine spreads.
-- **About, Exhibitions & Kit** tabbed editorial profile.
-- **Booking / Print Inquiry form** backed by `/api/contact` with built-in validation and optional live email delivery via Resend.
-- **Vercel & SEO ready**: Next.js Image Optimization (AVIF/WebP), OpenGraph/Twitter metadata, `sitemap.xml`, `robots.txt`, and security/cache headers in `next.config.ts`.
+- **Live Google Photos integration** (`src/lib/googlePhotos.ts`) that fetches the full shared album (all pages via `batchexecute` pagination), caches metadata with Next.js Data Cache (1-hour revalidation), and streams images straight from Google's CDN (`lh3.googleusercontent.com`) at optimal sizes (`=w240`, `=w1200`, `=w2048`).
+- **Zero duplicated storage**: no photos are downloaded into `public/images/`.
+- **Smart archive browsing**: filter by **Year** or **Orientation** (`Wide`, `Portrait`, `Square`), switch between **Masonry**, **Grid**, and **Index List** views, and load plates progressively so 900+ photos stay snappy.
+- **Full-screen darkroom lightbox**: keyboard navigation (`←` / `→`, `Esc`), click-to-zoom cursor panning (`Z`), windowed thumbnail strip, honest frame metadata (resolution, aspect ratio, file size, capture date/time, camera when present), and direct **Open in Google Photos** link.
+- **Chronological Archive Chapters**: automatically grouped from the album's capture years.
+- **Darkroom & Daylight themes** with persisted preference (`localStorage`).
+- **Vercel & SEO ready**: dynamic OpenGraph metadata using the live album cover photo, `sitemap.xml`, `robots.txt`, and `/api/album` cached JSON endpoint.
 
-## Customizing Your Profile
+## Configuration
 
-1. **Edit profile text, socials, exhibitions, gear, and photo metadata** in [`src/data/portfolio.ts`](src/data/portfolio.ts).
-2. **Swap photographs** by placing your high-resolution images inside `public/images/` and updating the `src` paths in `src/data/portfolio.ts`.
+Set the shared album link via environment variable (defaults to the configured FooDelicious album):
+
+```bash
+GOOGLE_PHOTOS_ALBUM_URL=https://photos.app.goo.gl/FC5sOcx0PnK6lSE52
+```
+
+See [`.env.example`](.env.example) for optional email forwarding (`RESEND_API_KEY`) and custom domain (`NEXT_PUBLIC_SITE_URL`) settings.
 
 ## Local Development
 
@@ -26,21 +30,3 @@ npm run dev
 ```
 
 Open `http://localhost:3000`.
-
-## Deploying to Vercel
-
-### Option A: Vercel Dashboard (GitHub / GitLab / Bitbucket)
-1. Push this repository to GitHub.
-2. Import the repository at [vercel.com/new](https://vercel.com/new).
-3. Vercel automatically detects Next.js — click **Deploy**.
-
-### Option B: Vercel CLI
-```bash
-npx vercel
-npx vercel --prod
-```
-
-### Optional Environment Variables (Vercel Project Settings)
-Copy `.env.example` for reference:
-- `NEXT_PUBLIC_SITE_URL` — your production custom domain for canonical SEO & sitemap URLs.
-- `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` — enable live email delivery from the `/api/contact` inquiry form via [Resend](https://resend.com).
