@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ArrowUp, ArrowUpRight } from "lucide-react";
 import { siteConfig } from "@/data/portfolio";
+import { trackEvent } from "@/lib/analytics";
 import { Parallax } from "./Parallax";
 
 interface FooterProps {
@@ -49,6 +50,9 @@ export function Footer({ albumUrl }: FooterProps) {
               href={albumUrl}
               target="_blank"
               rel="noreferrer"
+              onClick={() =>
+                trackEvent("outbound_album_click", { location: "footer" })
+              }
               className="group inline-flex items-center gap-1 font-tech text-[10px] tracking-[0.16em] uppercase text-[var(--muted)] transition-colors hover:text-[var(--accent)]"
             >
               Google Photos
@@ -61,6 +65,13 @@ export function Footer({ albumUrl }: FooterProps) {
             )}
             <a
               href="#top"
+              onClick={() =>
+                trackEvent("nav_click", {
+                  label: "Back to Top",
+                  href: "#top",
+                  location: "footer",
+                })
+              }
               className="group inline-flex items-center gap-1.5 font-tech text-[10px] tracking-[0.18em] uppercase text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent)]"
             >
               Back to Top

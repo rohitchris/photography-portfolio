@@ -9,6 +9,7 @@ import {
   type PhotoItem,
   siteConfig,
 } from "@/data/portfolio";
+import { trackEvent } from "@/lib/analytics";
 
 interface HeroProps {
   meta: AlbumMeta;
@@ -125,6 +126,7 @@ export function Hero({
   }, []);
 
   const jumpToYear = (year: string) => {
+    trackEvent("filter_year", { year, source: "hero" });
     onSelectYear(year);
     const el = document.getElementById("work");
     el?.scrollIntoView({ behavior: "smooth" });
@@ -220,6 +222,13 @@ export function Hero({
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
             <a
               href="#work"
+              onClick={() =>
+                trackEvent("nav_click", {
+                  label: "Explore Archive",
+                  href: "#work",
+                  location: "hero",
+                })
+              }
               className="group inline-flex items-center gap-2 rounded-full bg-[#f4f1ec] px-5 py-2.5 font-tech text-[11px] font-medium tracking-[0.16em] uppercase text-[#09090b] transition-all duration-300 hover:bg-[#d4b895]"
             >
               Explore Archive
@@ -230,6 +239,9 @@ export function Hero({
               href={meta.shareUrl}
               target="_blank"
               rel="noreferrer"
+              onClick={() =>
+                trackEvent("outbound_album_click", { location: "hero" })
+              }
               className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/25 px-4 py-2.5 font-tech text-[10.5px] tracking-[0.16em] uppercase text-white/85 backdrop-blur-md transition-colors hover:border-white/55 hover:text-white"
             >
               Source Album

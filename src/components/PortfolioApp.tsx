@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { type AlbumData, type PhotoItem } from "@/data/portfolio";
+import { trackEvent } from "@/lib/analytics";
 import { Header } from "./Header";
 import { Hero } from "./Hero";
 import { Gallery } from "./Gallery";
@@ -36,19 +37,66 @@ export function PortfolioApp({ album }: PortfolioAppProps) {
     label?: string
   ) => {
     const idx = collection.findIndex((p) => p.id === photo.id);
+    const context =
+      label ?? (activeYear === "All" ? "Full Archive" : `Year ${activeYear}`);
     setLightboxPhotos(collection);
     setLightboxIndex(idx >= 0 ? idx : 0);
-    setLightboxContext(
-      label ?? (activeYear === "All" ? "Full Archive" : `Year ${activeYear}`)
-    );
+    setLightboxContext(context);
+    trackEvent("open_photo", {
+      photo_id: photo.id,
+      photo_index: photo.index,
+      year: photo.year,
+      aspect: photo.aspect,
+      is_video: photo.isVideo,
+      context,
+    });
   };
 
   const openSeries = (seriesPhotos: PhotoItem[], title: string) => {
     if (seriesPhotos.length === 0) return;
+    const first = seriesPhotos[0];
     setLightboxPhotos(seriesPhotos);
     setLightboxIndex(0);
     setLightboxContext(title);
+    trackEvent("open_photo", {
+      photo_id: first.id,
+      photo_index: first.index,
+      year: first.year,
+      aspect: first.aspect,
+      is_video: first.isVideo,
+      context: title,
+    });
   };
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !("IntersectionObserver" in window)) {
+      return;
+    }
+
+    const sectionIds = ["top", "work", "series", "about", "contact"];
+    const seen = new Set<string>();
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const id = entry.target.id;
+          if (entry.isIntersecting && id && !seen.has(id)) {
+            seen.add(id);
+            trackEvent("section_view", { section_id: id });
+            observer.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.25 }
+    );
+
+    for (const id of sectionIds) {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    }
+
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">

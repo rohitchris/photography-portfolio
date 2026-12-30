@@ -9,6 +9,7 @@ import {
   type PhotoItem,
   siteConfig,
 } from "@/data/portfolio";
+import { trackEvent } from "@/lib/analytics";
 import { Reveal } from "./Reveal";
 import { Parallax, ParallaxImage } from "./Parallax";
 
@@ -139,6 +140,9 @@ export function AboutSection({ meta, photos }: AboutSectionProps) {
                 href={meta.shareUrl}
                 target="_blank"
                 rel="noreferrer"
+                onClick={() =>
+                  trackEvent("outbound_album_click", { location: "about" })
+                }
                 className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] px-5 py-2.5 font-tech text-[10.5px] tracking-[0.16em] uppercase text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
               >
                 Visit Shared Google Photos Album
@@ -158,7 +162,10 @@ export function AboutSection({ meta, photos }: AboutSectionProps) {
                 type="button"
                 role="tab"
                 aria-selected={activeTab === "timeline"}
-                onClick={() => setActiveTab("timeline")}
+                onClick={() => {
+                  setActiveTab("timeline");
+                  trackEvent("about_tab_change", { tab: "timeline" });
+                }}
                 className={`relative pb-3 font-tech text-[11px] tracking-[0.18em] uppercase transition-colors ${
                   activeTab === "timeline"
                     ? "text-[var(--ink)]"
@@ -178,7 +185,10 @@ export function AboutSection({ meta, photos }: AboutSectionProps) {
                 type="button"
                 role="tab"
                 aria-selected={activeTab === "source"}
-                onClick={() => setActiveTab("source")}
+                onClick={() => {
+                  setActiveTab("source");
+                  trackEvent("about_tab_change", { tab: "source" });
+                }}
                 className={`relative pb-3 font-tech text-[11px] tracking-[0.18em] uppercase transition-colors ${
                   activeTab === "source"
                     ? "text-[var(--ink)]"

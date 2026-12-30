@@ -24,6 +24,7 @@ import {
   getPhotoTitle,
   type PhotoItem,
 } from "@/data/portfolio";
+import { trackEvent } from "@/lib/analytics";
 
 interface LightboxProps {
   meta: AlbumMeta;
@@ -62,12 +63,49 @@ export function Lightbox({
     document.body.style.overflow = "hidden";
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      if (e.key === "ArrowRight") onNavigate((activeIndex + 1) % photos.length);
-      if (e.key === "ArrowLeft")
-        onNavigate((activeIndex - 1 + photos.length) % photos.length);
-      if (e.key.toLowerCase() === "i") setShowInfo((prev) => !prev);
-      if (e.key.toLowerCase() === "z") setZoomed((prev) => !prev);
+      if (e.key === "Escape") {
+        trackEvent("lightbox_close", {
+          method: "keyboard",
+          photo_id: current?.id,
+        });
+        onClose();
+      }
+      if (e.key === "ArrowRight") {
+        const nextIndex = (activeIndex + 1) % photos.length;
+        const nextPhoto = photos[nextIndex];
+        trackEvent("lightbox_navigate", {
+          direction: "next",
+          method: "keyboard",
+          photo_id: nextPhoto?.id,
+          photo_index: nextPhoto?.index,
+        });
+        onNavigate(nextIndex);
+      }
+      if (e.key === "ArrowLeft") {
+        const nextIndex = (activeIndex - 1 + photos.length) % photos.length;
+        const nextPhoto = photos[nextIndex];
+        trackEvent("lightbox_navigate", {
+          direction: "prev",
+          method: "keyboard",
+          photo_id: nextPhoto?.id,
+          photo_index: nextPhoto?.index,
+        });
+        onNavigate(nextIndex);
+      }
+      if (e.key.toLowerCase() === "i") {
+        setShowInfo((prev) => {
+          const next = !prev;
+          trackEvent("lightbox_toggle_info", { visible: next });
+          return next;
+        });
+      }
+      if (e.key.toLowerCase() === "z") {
+        setZoomed((prev) => {
+          const next = !prev;
+          trackEvent("lightbox_zoom", { zoomed: next, photo_id: current?.id });
+          return next;
+        });
+      }
     };
 
     window.addEventListener("keydown", onKeyDown);
@@ -75,7 +113,7 @@ export function Lightbox({
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [isOpen, activeIndex, photos.length, onClose, onNavigate]);
+  }, [isOpen, activeIndex, photos, current?.id, onClose, onNavigate]);
 
   // Preload adjacent full-resolution images for instant arrow navigation
   useEffect(() => {
@@ -115,9 +153,53 @@ export function Lightbox({
     });
   };
 
-  const goPrev = () =>
-    onNavigate((activeIndex - 1 + photos.length) % photos.length);
-  const goNext = () => onNavigate((activeIndex + 1) % photos.length);
+  const toggleZoom = () => {
+    setZoomed((prev) => {
+      const next = !prev;
+      trackEvent("lightbox_zoom", { zoomed: next, photo_id: current.id });
+      return next;
+    });
+  };
+
+  const toggleInfo = () => {
+    setShowInfo((prev) => {
+      const next = !prev;
+      trackEvent("lightbox_toggle_info", { visible: next });
+      return next;
+    });
+  };
+
+  const handleClose = () => {
+    trackEvent("lightbox_close", {
+      method: "button",
+      photo_id: current.id,
+    });
+    onClose();
+  };
+
+  const goPrev = () => {
+    const nextIndex = (activeIndex - 1 + photos.length) % photos.length;
+    const nextPhoto = photos[nextIndex];
+    trackEvent("lightbox_navigate", {
+      direction: "prev",
+      method: "button",
+      photo_id: nextPhoto?.id,
+      photo_index: nextPhoto?.index,
+    });
+    onNavigate(nextIndex);
+  };
+
+  const goNext = () => {
+    const nextIndex = (activeIndex + 1) % photos.length;
+    const nextPhoto = photos[nextIndex];
+    trackEvent("lightbox_navigate", {
+      direction: "next",
+      method: "button",
+      photo_id: nextPhoto?.id,
+      photo_index: nextPhoto?.index,
+    });
+    onNavigate(nextIndex);
+  };
 
   const currentTitle = getPhotoTitle(current);
   const currentAlt = getPhotoAlt(current);
@@ -151,6 +233,13 @@ export function Lightbox({
             href={currentAlbumUrl}
             target="_blank"
             rel="noreferrer"
+            onClick={() =>
+              trackEvent("open_google_photos_item", {
+                photo_id: current.id,
+                is_video: current.isVideo,
+                location: "lightbox_toolbar",
+              })
+            }
             title="Open original on Google Photos"
             className="hidden h-8 items-center gap-1.5 rounded-full border border-white/15 px-3 font-tech text-[10px] tracking-[0.14em] uppercase text-white/80 transition-colors hover:border-white/40 hover:bg-white/10 hover:text-white sm:inline-flex"
           >
@@ -160,7 +249,7 @@ export function Lightbox({
 
           <button
             type="button"
-            onClick={() => setZoomed((z) => !z)}
+            onClick={toggleZoom}
             aria-label={zoomed ? "Zoom out" : "Zoom in"}
             title="Toggle zoom (Z)"
             className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/15 text-white/80 transition-colors hover:border-white/40 hover:bg-white/10 hover:text-white"
@@ -174,7 +263,7 @@ export function Lightbox({
 
           <button
             type="button"
-            onClick={() => setShowInfo((s) => !s)}
+            onClick={toggleInfo}
             aria-label={showInfo ? "Hide photo details" : "Show photo details"}
             aria-pressed={showInfo}
             title="Toggle details (I)"
@@ -190,7 +279,7 @@ export function Lightbox({
 
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             aria-label="Close viewer"
             title="Close (Esc)"
             className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/15 text-white/80 transition-colors hover:border-white/40 hover:bg-white/10 hover:text-white"
@@ -204,7 +293,7 @@ export function Lightbox({
       <div className="relative flex min-h-0 flex-1 flex-col lg:flex-row">
         {/* Image Canvas */}
         <div
-          onClick={() => setZoomed((z) => !z)}
+          onClick={toggleZoom}
           onMouseMove={handleMouseMove}
           className={`relative flex min-h-0 flex-1 items-center justify-center overflow-hidden p-5 md:p-10 ${
             zoomed ? "cursor-zoom-out" : "cursor-zoom-in"
@@ -229,7 +318,14 @@ export function Lightbox({
               href={currentAlbumUrl}
               target="_blank"
               rel="noreferrer"
-              onClick={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                trackEvent("open_google_photos_item", {
+                  photo_id: current.id,
+                  is_video: current.isVideo,
+                  location: "lightbox_video",
+                });
+              }}
               className="absolute bottom-6 left-1/2 inline-flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/30 bg-black/70 px-4 py-2 font-tech text-[10px] tracking-[0.16em] uppercase text-white backdrop-blur-md transition-colors hover:border-[#d4b895] hover:text-[#d4b895]"
             >
               <Play className="h-3 w-3 fill-current" />
@@ -326,6 +422,13 @@ export function Lightbox({
                   href={currentAlbumUrl}
                   target="_blank"
                   rel="noreferrer"
+                  onClick={() =>
+                    trackEvent("open_google_photos_item", {
+                      photo_id: current.id,
+                      is_video: current.isVideo,
+                      location: "lightbox_sidebar",
+                    })
+                  }
                   className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#d4b895]/45 bg-[#d4b895]/10 px-4 py-2.5 font-tech text-[10.5px] tracking-[0.16em] uppercase text-[#d4b895] transition-colors hover:bg-[#d4b895] hover:text-[#09090b]"
                 >
                   Open in Google Photos
@@ -349,7 +452,15 @@ export function Lightbox({
             <button
               key={item.id}
               type="button"
-              onClick={() => onNavigate(index)}
+              onClick={() => {
+                trackEvent("lightbox_navigate", {
+                  direction: "thumbnail",
+                  method: "thumbnail",
+                  photo_id: item.id,
+                  photo_index: item.index,
+                });
+                onNavigate(index);
+              }}
               aria-label={`View ${getPhotoTitle(item)}`}
               className={`relative h-10 w-14 shrink-0 overflow-hidden transition-all duration-300 ${
                 index === activeIndex

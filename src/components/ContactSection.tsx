@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { ArrowUpRight, Check, Copy, Loader2, ExternalLink, Send } from "lucide-react";
 import { siteConfig } from "@/data/portfolio";
+import { trackEvent } from "@/lib/analytics";
 import { Reveal } from "./Reveal";
 import { Parallax } from "./Parallax";
 
@@ -36,6 +37,7 @@ export function ContactSection({ albumUrl }: ContactSectionProps) {
     try {
       await navigator.clipboard.writeText(albumUrl);
       setCopied(true);
+      trackEvent("copy_album_link", { location: "contact" });
       setTimeout(() => setCopied(false), 2200);
     } catch {
       // Fallback ignored
@@ -63,15 +65,27 @@ export function ContactSection({ albumUrl }: ContactSectionProps) {
       if (!res.ok || !data.ok) {
         setStatus("error");
         setFeedback(data.error || "Something went wrong. Please try again.");
+        trackEvent("contact_submit", {
+          status: "error",
+          topic: form.projectType,
+        });
         return;
       }
 
       setStatus("success");
       setFeedback(data.message || "Thank you — your note has been received.");
+      trackEvent("contact_submit", {
+        status: "success",
+        topic: form.projectType,
+      });
       setForm(INITIAL_STATE);
     } catch {
       setStatus("error");
       setFeedback("Network error. Please try again in a moment.");
+      trackEvent("contact_submit", {
+        status: "error",
+        topic: form.projectType,
+      });
     }
   };
 
@@ -112,6 +126,11 @@ export function ContactSection({ albumUrl }: ContactSectionProps) {
                       href={albumUrl}
                       target="_blank"
                       rel="noreferrer"
+                      onClick={() =>
+                        trackEvent("outbound_album_click", {
+                          location: "contact_heading",
+                        })
+                      }
                       className="inline-flex items-center gap-2 font-display text-2xl font-light text-[var(--ink)] transition-colors hover:text-[var(--accent)]"
                     >
                       <ExternalLink className="h-4 w-4 text-[var(--accent)]" />
@@ -147,6 +166,11 @@ export function ContactSection({ albumUrl }: ContactSectionProps) {
                   href={albumUrl}
                   target="_blank"
                   rel="noreferrer"
+                  onClick={() =>
+                    trackEvent("outbound_album_click", {
+                      location: "contact_card",
+                    })
+                  }
                   className="group flex items-center justify-between border-b border-[var(--border)] pb-3 transition-colors hover:border-[var(--accent)]"
                 >
                   <div>

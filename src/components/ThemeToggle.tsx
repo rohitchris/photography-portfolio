@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
+import { trackEvent } from "@/lib/analytics";
 
 export function ThemeToggle({ lightOverHero = false }: { lightOverHero?: boolean }) {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
@@ -24,6 +25,7 @@ export function ThemeToggle({ lightOverHero = false }: { lightOverHero?: boolean
     } catch {
       // Ignore storage errors
     }
+    trackEvent("theme_toggle", { theme: next });
   };
 
   const label = theme === "dark" ? "Switch to daylight gallery mode" : "Switch to darkroom mode";

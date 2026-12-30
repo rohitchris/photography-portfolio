@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { siteConfig } from "@/data/portfolio";
+import { trackEvent } from "@/lib/analytics";
 import { ThemeToggle } from "./ThemeToggle";
 
 const NAV_ITEMS = [
@@ -48,6 +49,13 @@ export function Header({ albumUrl }: HeaderProps) {
         <div className="mx-auto flex max-w-[1440px] items-center justify-between px-6 md:px-10 lg:px-14">
           <a
             href="#top"
+            onClick={() =>
+              trackEvent("nav_click", {
+                label: "Home",
+                href: "#top",
+                location: "header",
+              })
+            }
             className={`group flex items-baseline gap-2.5 transition-colors ${
               overHero ? "text-white" : "text-[var(--ink)]"
             }`}
@@ -69,6 +77,13 @@ export function Header({ albumUrl }: HeaderProps) {
               <a
                 key={item.href}
                 href={item.href}
+                onClick={() =>
+                  trackEvent("nav_click", {
+                    label: item.label,
+                    href: item.href,
+                    location: "header",
+                  })
+                }
                 className={`font-tech text-[11px] tracking-[0.16em] uppercase transition-colors ${
                   overHero
                     ? "text-white/75 hover:text-white"
@@ -86,6 +101,9 @@ export function Header({ albumUrl }: HeaderProps) {
               href={albumUrl}
               target="_blank"
               rel="noreferrer"
+              onClick={() =>
+                trackEvent("outbound_album_click", { location: "header" })
+              }
               className={`hidden items-center gap-1.5 rounded-full px-4 py-1.5 font-tech text-[10px] font-medium tracking-[0.18em] uppercase transition-all duration-300 md:inline-flex ${
                 overHero
                   ? "border border-white/30 bg-white/10 text-white backdrop-blur-md hover:border-white hover:bg-white hover:text-[#09090b]"
@@ -121,7 +139,14 @@ export function Header({ albumUrl }: HeaderProps) {
               <a
                 key={item.href}
                 href={item.href}
-                onClick={() => setMobileOpen(false)}
+                onClick={() => {
+                  trackEvent("nav_click", {
+                    label: item.label,
+                    href: item.href,
+                    location: "mobile_menu",
+                  });
+                  setMobileOpen(false);
+                }}
                 className="group flex items-baseline justify-between border-b border-[var(--border)] pb-4"
               >
                 <span className="font-display text-4xl font-light text-[var(--ink)] transition-transform duration-300 group-hover:translate-x-2">
@@ -142,6 +167,9 @@ export function Header({ albumUrl }: HeaderProps) {
               href={albumUrl}
               target="_blank"
               rel="noreferrer"
+              onClick={() =>
+                trackEvent("outbound_album_click", { location: "mobile_menu" })
+              }
               className="inline-flex items-center gap-1.5 text-sm text-[var(--ink-secondary)] hover:text-[var(--accent)]"
             >
               Open Full Google Photos Album

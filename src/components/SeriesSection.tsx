@@ -9,6 +9,7 @@ import {
   type PhotoItem,
   type PhotoSeries,
 } from "@/data/portfolio";
+import { trackEvent } from "@/lib/analytics";
 import { Reveal } from "./Reveal";
 import { Parallax, ParallaxImage } from "./Parallax";
 
@@ -77,7 +78,15 @@ export function SeriesSection({
                   <div className="relative lg:col-span-7">
                     <button
                       type="button"
-                      onClick={() => onOpenSeries(chapterPhotos, chapter.title)}
+                      onClick={() => {
+                        trackEvent("open_chapter", {
+                          chapter_id: chapter.id,
+                          chapter_title: chapter.title,
+                          photo_count: chapterPhotos.length,
+                          entry_point: "cover",
+                        });
+                        onOpenSeries(chapterPhotos, chapter.title);
+                      }}
                       className="group relative block w-full overflow-hidden bg-[var(--bg)] text-left"
                     >
                       <div className="relative aspect-[16/10] w-full overflow-hidden">
@@ -106,7 +115,13 @@ export function SeriesSection({
                       >
                         <button
                           type="button"
-                          onClick={() =>
+                          onClick={() => {
+                            trackEvent("open_chapter", {
+                              chapter_id: chapter.id,
+                              chapter_title: chapter.title,
+                              photo_count: chapterPhotos.length,
+                              entry_point: "secondary",
+                            });
                             onOpenSeries(
                               [
                                 secondary,
@@ -115,8 +130,8 @@ export function SeriesSection({
                                 ),
                               ],
                               chapter.title
-                            )
-                          }
+                            );
+                          }}
                           aria-label={`Open ${getPhotoTitle(secondary)} from ${chapter.title}`}
                           className="group pointer-events-auto block w-40 overflow-hidden border border-[var(--border-strong)] bg-[var(--bg)] shadow-2xl transition-transform duration-500 hover:-translate-y-1.5 md:w-48"
                         >
@@ -162,7 +177,15 @@ export function SeriesSection({
                     <div className="mt-8 flex flex-wrap items-center gap-6 border-t border-[var(--border)] pt-6">
                       <button
                         type="button"
-                        onClick={() => onOpenSeries(chapterPhotos, chapter.title)}
+                        onClick={() => {
+                          trackEvent("open_chapter", {
+                            chapter_id: chapter.id,
+                            chapter_title: chapter.title,
+                            photo_count: chapterPhotos.length,
+                            entry_point: "button",
+                          });
+                          onOpenSeries(chapterPhotos, chapter.title);
+                        }}
                         className="group inline-flex items-center gap-2 font-tech text-[11px] font-medium tracking-[0.16em] uppercase text-[var(--ink)] transition-colors hover:text-[var(--accent)]"
                       >
                         Browse Chapter

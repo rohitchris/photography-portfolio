@@ -16,6 +16,7 @@ import {
   getPhotoSrc,
   type PhotoItem,
 } from "@/data/portfolio";
+import { trackEvent } from "@/lib/analytics";
 import { Reveal } from "./Reveal";
 import { Parallax, ParallaxImage } from "./Parallax";
 
@@ -77,11 +78,18 @@ export function Gallery({
   const handleYearClick = (yr: string) => {
     onYearChange(yr);
     setVisibleCount(INITIAL_BATCH);
+    trackEvent("filter_year", { year: yr, source: "gallery" });
   };
 
   const handleAspectClick = (filter: AspectFilter) => {
     setAspectFilter(filter);
     setVisibleCount(INITIAL_BATCH);
+    trackEvent("filter_aspect", { aspect: filter });
+  };
+
+  const handleViewModeClick = (mode: ViewMode) => {
+    setViewMode(mode);
+    trackEvent("change_view_mode", { mode });
   };
 
   const countForYear = (yr: string) =>
@@ -114,6 +122,9 @@ export function Gallery({
                 href={meta.shareUrl}
                 target="_blank"
                 rel="noreferrer"
+                onClick={() =>
+                  trackEvent("outbound_album_click", { location: "gallery" })
+                }
                 className="inline-flex items-center gap-1.5 font-tech text-[10.5px] tracking-[0.16em] uppercase text-[var(--accent)] transition-opacity hover:opacity-80"
               >
                 Open Album on Google Photos
@@ -181,7 +192,7 @@ export function Gallery({
               <button
                 key={mode}
                 type="button"
-                onClick={() => setViewMode(mode)}
+                onClick={() => handleViewModeClick(mode)}
                 aria-label={label}
                 aria-pressed={viewMode === mode}
                 title={label}
@@ -246,6 +257,9 @@ export function Gallery({
             href={meta.shareUrl}
             target="_blank"
             rel="noreferrer"
+            onClick={() =>
+              trackEvent("outbound_album_click", { location: "gallery_empty" })
+            }
             className="mt-6 inline-flex items-center gap-2 rounded-full bg-[var(--ink)] px-5 py-2.5 font-tech text-[11px] font-medium tracking-[0.16em] uppercase text-[var(--bg)] transition-opacity hover:opacity-85"
           >
             Open Google Photos Album
@@ -263,6 +277,10 @@ export function Gallery({
               onYearChange("All");
               setAspectFilter("All");
               setVisibleCount(INITIAL_BATCH);
+              trackEvent("reset_filters", {
+                previous_year: activeYear,
+                previous_aspect: aspectFilter,
+              });
             }}
             className="mt-5 rounded-full border border-[var(--border-strong)] px-4 py-2 font-tech text-[10px] tracking-[0.16em] uppercase text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
           >
@@ -397,7 +415,18 @@ export function Gallery({
               <div className="flex flex-wrap items-center justify-center gap-3">
                 <button
                   type="button"
-                  onClick={() => setVisibleCount((prev) => prev + LOAD_STEP)}
+                  onClick={() => {
+                    const nextVisible = Math.min(
+                      filtered.length,
+                      visibleCount + LOAD_STEP
+                    );
+                    setVisibleCount(nextVisible);
+                    trackEvent("load_more_photos", {
+                      action: "step",
+                      next_visible_count: nextVisible,
+                      total_count: filtered.length,
+                    });
+                  }}
                   className="inline-flex items-center gap-2 rounded-full bg-[var(--ink)] px-6 py-3 font-tech text-[11px] font-medium tracking-[0.16em] uppercase text-[var(--bg)] transition-opacity hover:opacity-85"
                 >
                   Load {Math.min(LOAD_STEP, remaining)} More Plates
@@ -405,7 +434,14 @@ export function Gallery({
                 {remaining > LOAD_STEP && (
                   <button
                     type="button"
-                    onClick={() => setVisibleCount(filtered.length)}
+                    onClick={() => {
+                      setVisibleCount(filtered.length);
+                      trackEvent("load_more_photos", {
+                        action: "all",
+                        next_visible_count: filtered.length,
+                        total_count: filtered.length,
+                      });
+                    }}
                     className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] px-6 py-3 font-tech text-[11px] tracking-[0.16em] uppercase text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
                   >
                     Show All {filtered.length}
